@@ -85,12 +85,36 @@ export default function ExperimentPage() {
         </ol>
       </section>
 
+      <section className="mt-6 rounded-3xl border border-brand-900/10 bg-white/90 p-6">
+        <h2 className="font-display text-2xl text-ink-900">Also new: Flag Inspector</h2>
+        <p className="mt-2 text-sm text-ink-700">
+          Beyond Experimentation, this app uses Flagsmith remote config (
+          <code>ai_assistant_persona</code>) and identity traits that power segments (
+          <code>urgency_banner</code>) — core features from the{' '}
+          <a
+            href="https://github.com/Flagsmith/flagsmith"
+            className="font-semibold text-brand-800 underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Flagsmith open-source platform
+          </a>
+          .
+        </p>
+      </section>
+
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
           href="/consult/chat"
           className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white"
         >
           Enter the experiment
+        </Link>
+        <Link
+          href="/flags"
+          className="rounded-full border border-brand-900/15 px-5 py-2.5 text-sm font-semibold text-ink-900"
+        >
+          Open Flag Inspector
         </Link>
         <Link
           href="/how-it-works"

@@ -41,12 +41,22 @@ Event names are case-sensitive.
 5. Optionally add the guardrail metric
 6. Start the experiment
 
-## 5. Optional feature flags
+## 5. Optional feature flags + remote config
 
 | Flag | Type | Default | Purpose |
 |------|------|---------|---------|
 | `ai_video_enabled` | Boolean | On | Kill-switch for AI video |
 | `show_experiment_badge` | Boolean | On | Shows variant chip in the UI |
+| `ai_assistant_persona` | String / multivariate | `empathetic` | Remote config tone: `empathetic`, `clinical`, or `brief` |
+| `urgency_banner` | Boolean | Off | Segment-targeted emergency nudge |
+
+### Segment demo (traits → targeting)
+
+1. Create Segment `high_urgency` where trait `urgency_level` equals `high`.
+2. Override `urgency_banner` **On** for that segment only.
+3. Open `/flags`, set urgency to `high`, Save traits — banner appears without redeploying.
+
+Identity traits the app writes automatically: `preferred_language`, `returning_visitor`, `visit_count`, `app_surface`.
 
 ## 6. Wire the app
 

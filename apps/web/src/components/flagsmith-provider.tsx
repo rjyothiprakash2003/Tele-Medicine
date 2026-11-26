@@ -42,6 +42,10 @@ export function FlagsmithAppProvider({ children }: Props) {
       identity,
       enableEvents: true as const,
       cacheFlags: true,
+      // Matches Flagsmith README pattern: react to remote flag changes.
+      onChange: () => {
+        // FlagsmithProvider / useFlags subscribers re-render from SDK state.
+      },
     };
   }, [environmentID, identity]);
 

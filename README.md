@@ -39,7 +39,7 @@ export FLAGSMITH_ENVIRONMENT_KEY=...
 pnpm simulate:traffic -- --users 400
 ```
 
-Open http://localhost:3000/experiment for the lab page and http://localhost:3000/consult/chat to enter the test.
+Open http://localhost:3000/experiment for the lab page, http://localhost:3000/consult/chat to enter the test, and http://localhost:3000/flags for the **Flag Inspector** (remote config persona + identity traits / segments).
 
 ---
 

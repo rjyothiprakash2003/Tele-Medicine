@@ -16,6 +16,7 @@ import {
 } from '@/lib/experiment';
 import { getVisitorId } from '@/lib/visitor-id';
 import { ExperimentBadge } from './experiment-badge';
+import { PersonaBanner } from './persona-banner';
 import { GuidedTriage, formatTriageMessage, type TriageAnswers } from './guided-triage';
 import { ChatConsultation } from '@/components/chat-consultation';
 
@@ -104,6 +105,7 @@ function IntakeShell({
   return (
     <div>
       <ExperimentBadge />
+      <PersonaBanner />
       {showGuided ? (
         <GuidedTriage onComplete={finishTriage} />
       ) : (
