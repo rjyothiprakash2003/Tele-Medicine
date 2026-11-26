@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   title: 'TELEMEDICINE AI — Healthcare Information, Powered by AI',
   description:
     'Explore symptoms, ask health questions, and communicate with an AI assistant through voice, chat, and interactive video. Not a licensed physician.',
+  icons: {
+    icon: '/logo.jpg',
+    apple: '/logo.jpg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

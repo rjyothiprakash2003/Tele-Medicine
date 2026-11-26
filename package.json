@@ -2,7 +2,7 @@
   "name": "telemedicine-ai",
   "version": "1.1.0",
   "private": true,
-  "description": "TELEMEDICINE AI — AI-first healthcare information and consultation platform",
+  "description": "TELEMEDICINE AI — Flagsmith Experimentation (Toggle Wars Track 01) + AI healthcare consultation",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20"
@@ -19,6 +19,13 @@
     "db:migrate": "pnpm --filter @telemedicine/api prisma:migrate",
     "db:seed": "pnpm --filter @telemedicine/api prisma:seed",
     "db:studio": "pnpm --filter @telemedicine/api prisma:studio",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "simulate:traffic": "tsx scripts/simulate-experiment-traffic.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  },
+  "dependencies": {
+    "@flagsmith/nodejs": "^9.1.0"
   }
 }

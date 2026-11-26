@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 export function SiteFooter() {
@@ -5,7 +6,16 @@ export function SiteFooter() {
     <footer className="border-t border-brand-900/10 bg-ink-900 text-ink-100">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
         <div>
-          <p className="font-display text-xl text-white">TELEMEDICINE AI</p>
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/logo.jpg"
+              alt="TELEMEDICINE AI logo"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-cover"
+            />
+            <p className="font-display text-xl text-white">TELEMEDICINE AI</p>
+          </div>
           <p className="mt-2 text-sm text-slate-300">
             Healthcare information powered by AI. Not a licensed physician. Not emergency care.
           </p>

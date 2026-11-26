@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, apiUrl } from '@/lib/api';
+import { type IntakeVariant } from '@/lib/experiment';
 import { MedicineItem, PrescriptionCard } from './prescription-card';
 
 type Message = {
@@ -29,7 +30,23 @@ type RxResult = {
   structuredContent?: { medicines?: MedicineItem[] };
 };
 
-export function ChatConsultation({ mode = 'CHAT' }: { mode?: 'CHAT' | 'ASSESSMENT' }) {
+type Props = {
+  mode?: 'CHAT' | 'ASSESSMENT';
+  intakeVariant?: IntakeVariant;
+  seedMessage?: string;
+  autoStart?: boolean;
+  onConsultationEngaged?: () => void;
+  onEmergencyEscalation?: () => void;
+};
+
+export function ChatConsultation({
+  mode = 'CHAT',
+  intakeVariant,
+  seedMessage,
+  autoStart = false,
+  onConsultationEngaged,
+  onEmergencyEscalation,
+}: Props) {
   const [consultation, setConsultation] = useState<Consultation | null>(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -40,13 +57,32 @@ export function ChatConsultation({ mode = 'CHAT' }: { mode?: 'CHAT' | 'ASSESSMEN
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [rxId, setRxId] = useState<string | null>(null);
   const [medicines, setMedicines] = useState<MedicineItem[]>([]);
+  const engagedTracked = useRef(false);
+  const autoStarted = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [consultation?.messages, thankYou, medicines]);
 
-  async function start() {
+  useEffect(() => {
+    if (!autoStart || autoStarted.current || consultation) return;
+    autoStarted.current = true;
+    void start().then((c) => {
+      if (c && seedMessage) {
+        void sendContent(c, seedMessage);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, seedMessage]);
+
+  function trackEngaged() {
+    if (engagedTracked.current) return;
+    engagedTracked.current = true;
+    onConsultationEngaged?.();
+  }
+
+  async function start(): Promise<Consultation | null> {
     setBusy(true);
     setError(null);
     setThankYou(null);
@@ -59,22 +95,26 @@ export function ChatConsultation({ mode = 'CHAT' }: { mode?: 'CHAT' | 'ASSESSMEN
         body: JSON.stringify({
           mode,
           language: 'en',
-          reason: mode === 'ASSESSMENT' ? 'Guided symptom assessment' : 'AI health chat',
+          reason:
+            mode === 'ASSESSMENT'
+              ? 'Guided symptom assessment'
+              : intakeVariant === 'guided_triage'
+                ? 'AI health chat (guided triage)'
+                : 'AI health chat',
         }),
       });
       setConsultation(c);
+      return c;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to start');
+      return null;
     } finally {
       setBusy(false);
     }
   }
 
-  async function send(e?: FormEvent) {
-    e?.preventDefault();
-    if (!consultation || !input.trim() || busy) return;
-    const content = input.trim();
-    setInput('');
+  async function sendContent(active: Consultation, content: string) {
+    if (!content.trim() || busy) return;
     setBusy(true);
     setError(null);
     setConsultation((prev) =>
@@ -93,23 +133,30 @@ export function ChatConsultation({ mode = 'CHAT' }: { mode?: 'CHAT' | 'ASSESSMEN
         emergency: boolean;
         message?: Message;
         guidance?: { guidance: string };
-      }>(`/conversations/${consultation.id}/messages`, {
+      }>(`/conversations/${active.id}/messages`, {
         method: 'POST',
         body: JSON.stringify({ content }),
       });
+      trackEngaged();
       if (result.emergency) {
+        onEmergencyEscalation?.();
         setEmergency(result.guidance?.guidance ?? 'Seek emergency care');
-        const refreshed = await api<Consultation>(`/conversations/${consultation.id}`);
-        setConsultation(refreshed);
-      } else {
-        const refreshed = await api<Consultation>(`/conversations/${consultation.id}`);
-        setConsultation(refreshed);
       }
+      const refreshed = await api<Consultation>(`/conversations/${active.id}`);
+      setConsultation(refreshed);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Send failed');
     } finally {
       setBusy(false);
     }
+  }
+
+  async function send(e?: FormEvent) {
+    e?.preventDefault();
+    if (!consultation || !input.trim()) return;
+    const content = input.trim();
+    setInput('');
+    await sendContent(consultation, content);
   }
 
   async function endConsultation() {
@@ -193,14 +240,23 @@ export function ChatConsultation({ mode = 'CHAT' }: { mode?: 'CHAT' | 'ASSESSMEN
           {mode === 'ASSESSMENT' ? 'Guided symptom assessment' : 'AI health chat'}
         </h2>
         <p className="mt-2 text-ink-700">
-          No sign-in required. Your consultation will receive a unique token number.
-          After you finish, an AI medicines list and prescription image will be generated.
+          {intakeVariant === 'direct_chat'
+            ? 'Jump straight into chat. No sign-in required — you get a consultation token immediately.'
+            : 'No sign-in required. Your consultation will receive a unique token number. After you finish, an AI medicines list and prescription image will be generated.'}
         </p>
+        {intakeVariant === 'direct_chat' && (
+          <div className="mt-4 rounded-2xl border border-dashed border-brand-900/15 bg-ink-50/60 p-4 text-sm text-ink-700">
+            <p className="font-semibold text-ink-900">Empty chat start</p>
+            <p className="mt-1">
+              This is the control variation: blank first screen, no sample prompts or triage.
+            </p>
+          </div>
+        )}
         {error && <p className="mt-3 text-sm text-rose-700">{error}</p>}
         <button
           type="button"
           disabled={busy}
-          onClick={start}
+          onClick={() => void start()}
           className="mt-6 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
           {busy ? 'Starting…' : 'Begin consultation'}

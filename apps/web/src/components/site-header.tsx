@@ -1,11 +1,13 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 const links = [
+  { href: '/experiment', label: 'Experiment' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/consult/chat', label: 'AI Chat' },
   { href: '/consult/video', label: 'AI Video' },
@@ -20,10 +22,15 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-brand-900/10 bg-ink-50/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="group flex items-center gap-2">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white shadow-soft">
-            T+
-          </span>
+        <Link href="/" className="group flex items-center gap-2.5">
+          <Image
+            src="/logo.jpg"
+            alt="TELEMEDICINE AI logo"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl object-cover shadow-soft"
+            priority
+          />
           <span className="font-display text-lg tracking-tight text-ink-900 group-hover:text-brand-800">
             TELEMEDICINE AI
           </span>

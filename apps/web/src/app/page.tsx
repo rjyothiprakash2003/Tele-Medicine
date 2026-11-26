@@ -20,7 +20,8 @@ export default function HomePage() {
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-teal-50/95">
             Explore your symptoms, ask health questions, and communicate with an AI assistant
-            through voice, chat, and interactive video.
+            through voice, chat, and interactive video — while Flagsmith Experimentation finds which
+            intake experience wins.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -30,10 +31,10 @@ export default function HomePage() {
               Start AI Consultation
             </Link>
             <Link
-              href="/how-it-works"
+              href="/experiment"
               className="rounded-full border border-white/50 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              Explore How It Works
+              View Flagsmith Experiment
             </Link>
           </div>
           <p className="mt-6 max-w-2xl text-sm text-teal-100/90">
@@ -44,7 +45,13 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="font-display text-3xl text-ink-900">What the AI can and cannot do</h2>
+        <h2 className="font-display text-3xl text-ink-900">Toggle Wars · Track 01</h2>
+        <p className="mt-3 max-w-3xl text-ink-700">
+          We run a real A/B test on consultation intake: <strong>direct blank chat</strong> vs{' '}
+          <strong>guided symptom triage</strong>. Both versions sit behind the multivariate
+          Flagsmith flag <code className="rounded bg-ink-100 px-1.5 py-0.5 text-sm">intake_flow</code>
+          . Success is the early event <code className="rounded bg-ink-100 px-1.5 py-0.5 text-sm">consultation_engaged</code>.
+        </p>
         <div className="mt-8 grid gap-8 md:grid-cols-2">
           <div className="rounded-3xl border border-brand-900/10 bg-white/80 p-6 shadow-soft">
             <h3 className="text-lg font-semibold text-brand-800">Can help with</h3>

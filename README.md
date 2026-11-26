@@ -1,12 +1,45 @@
-# TELEMEDICINE AI
+# TELEMEDICINE AI × Flagsmith Experimentation
 
-**Version 1.1.0** · AI-first healthcare information & consultation platform
+**Toggle Wars · Track 01 — Test Something Real**
 
 [![CI](https://github.com/rjyothiprakash2003/Tele-Medicine/actions/workflows/ci.yml/badge.svg)](https://github.com/rjyothiprakash2003/Tele-Medicine/actions/workflows/ci.yml)
 
-Explore symptoms, chat or speak with an AI assistant, receive a consultation **token**, upload prior prescription images, and download an **AI-generated medicines / prescription record** (clearly labeled — **not** a legally valid prescription).
+AI healthcare consultation platform with a **real Flagsmith A/B experiment** on intake UX: blank chat vs guided symptom triage. The experiment is the core of this submission — Flagsmith assigns variations, records exposures, and collects conversion events.
 
-> **Important:** The assistant and video avatar are AI-generated. There is **no human-doctor module**. No login or Gmail setup is required.
+> **Important:** The assistant and video avatar are AI-generated. There is **no human-doctor module**. Content is educational — **not** a legally valid prescription or clinical diagnosis.
+
+## Hackathon docs (start here)
+
+| Doc | Purpose |
+|-----|---------|
+| [HACKATHON.md](./HACKATHON.md) | Track, hypothesis, rules checklist, submit package |
+| [FLAGSMITH_SETUP.md](./FLAGSMITH_SETUP.md) | Create flag, metrics, experiment, env keys |
+| [DEMO.md](./DEMO.md) | 2–3 minute demo video script |
+
+### Hypothesis
+
+Visitors who complete a short guided symptom triage before chat are more likely to send a first consultation message than visitors dropped into a blank chat.
+
+### Flagsmith wiring
+
+| Item | Value |
+|------|-------|
+| Multivariate flag | `intake_flow` → `direct_chat` \| `guided_triage` |
+| Exposure | `useExperiment('intake_flow')` when intake renders |
+| Primary metric | `consultation_engaged` (first user message) |
+| Guardrail | `emergency_escalation` |
+| Simulator | `pnpm simulate:traffic -- --users 400` |
+
+```bash
+# After creating the experiment in Flagsmith Cloud:
+echo "NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY=..." >> apps/web/.env.local
+pnpm dev
+# then
+export FLAGSMITH_ENVIRONMENT_KEY=...
+pnpm simulate:traffic -- --users 400
+```
+
+Open http://localhost:3000/experiment for the lab page and http://localhost:3000/consult/chat to enter the test.
 
 ---
 
@@ -410,6 +443,9 @@ Details: [AWS_DEPLOYMENT.md](./AWS_DEPLOYMENT.md)
 | [AWS_DEPLOYMENT.md](./AWS_DEPLOYMENT.md) | Cloud deploy |
 | [OPERATIONS.md](./OPERATIONS.md) | Runbooks |
 | [TESTING.md](./TESTING.md) | Test strategy |
+| [HACKATHON.md](./HACKATHON.md) | Toggle Wars Track 01 submission |
+| [FLAGSMITH_SETUP.md](./FLAGSMITH_SETUP.md) | Flagsmith flag / metric / experiment setup |
+| [DEMO.md](./DEMO.md) | Demo video script |
 | [ENVIRONMENT.md](./ENVIRONMENT.md) | Env vars |
 | [INCIDENT_RESPONSE.md](./INCIDENT_RESPONSE.md) | Incident process |
 | [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) | Implemented vs mocked |
